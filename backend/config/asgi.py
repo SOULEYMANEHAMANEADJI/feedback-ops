@@ -1,0 +1,21 @@
+"""
+ASGI config for config project.
+
+It exposes the ASGI callable as a module-level variable named ``application``.
+
+For more information on this file, see
+https://docs.djangoproject.com/en/6.0/howto/deployment/asgi/
+"""
+
+import os
+import sys
+from pathlib import Path
+
+# Ensure the backend project root is on sys.path so `config` is importable
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from django.core.asgi import get_asgi_application
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+
+application = get_asgi_application()
