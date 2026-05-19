@@ -48,14 +48,21 @@ export function FeedbackList() {
   const [planUsage, setPlanUsage] = useState(0);
   const pageSize = 20;
 
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState("");
+
   const loadFeedbacks = async (pageNum: number = 1) => {
     setIsLoading(true);
     setError(null);
     setQuotaError(null);
 
+    const params: Record<string, string | number> = { page: pageNum };
+    if (statusFilter) params.status = statusFilter;
+    if (searchQuery) params.search = searchQuery;
+
     try {
       const response = await api.get<PaginatedResponse>("/feedbacks/", {
-        params: { page: pageNum },
+        params,
       });
 
       const data = response.data;
@@ -93,7 +100,7 @@ export function FeedbackList() {
             "string"
             ? (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
             : "Impossible de charger les feedbacks.";
-        setError(errorMessage);
+        setError(errorMessage ?? "Impossible de charger les feedbacks.");
       }
     } finally {
       setIsLoading(false);
@@ -194,7 +201,7 @@ export function FeedbackList() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.35em] text-sky-400">Feedbacks</p>
               <h3 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
-                Latest entries
+                Liste des feedbacks
               </h3>
             </div>
 
@@ -205,6 +212,37 @@ export function FeedbackList() {
             >
               + Nouveau Feedback
             </button>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="relative flex-1">
+              <svg className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Rechercher par titre..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && (setPage(1), void loadFeedbacks(1))}
+                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-12 pr-4 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sky-500"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+                void loadFeedbacks(1);
+              }}
+              className="rounded-xl border border-white/10 bg-white/5 py-2.5 px-4 text-sm text-white outline-none transition focus:border-sky-500"
+            >
+              <option value="">Tous les statuts</option>
+              <option value="new">Nouveau</option>
+              <option value="in_review">En review</option>
+              <option value="accepted">Accepté</option>
+              <option value="rejected">Rejeté</option>
+            </select>
           </div>
 
           {planLimit !== null && (

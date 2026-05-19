@@ -63,7 +63,7 @@ export function CreateFeedbackForm({ isOpen, onClose, onCreated }: CreateFeedbac
             "string"
             ? (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
             : "Impossible de créer le feedback.";
-        setError(errorMessage);
+        setError(errorMessage ?? "Impossible de créer le feedback.");
       }
     } finally {
       setIsLoading(false);

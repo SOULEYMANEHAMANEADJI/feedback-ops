@@ -11,6 +11,9 @@ type LoginFormProps = {
 type LoginResponse = {
   access: string;
   refresh?: string;
+  username: string;
+  email: string;
+  is_superuser: boolean;
 };
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
@@ -31,6 +34,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       });
 
       window.localStorage.setItem("accessToken", response.data.access);
+      window.localStorage.setItem("refreshToken", response.data.refresh ?? "");
+      window.localStorage.setItem("username", response.data.username);
+      window.localStorage.setItem("isSuperuser", String(response.data.is_superuser));
       window.dispatchEvent(new Event("auth-change"));
       onSuccess?.();
     } catch {
@@ -48,20 +54,20 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         </p>
         <h3 className="mt-2 text-2xl font-semibold text-white">Login</h3>
         <p className="mt-2 text-sm leading-6 text-slate-300">
-          Use your API credentials to access the dashboard and feedbacks.
+          Use your credentials to access the dashboard.
         </p>
       </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-slate-200">Email</span>
+          <span className="text-sm font-medium text-slate-200">Email or Username</span>
           <input
-            type="email"
+            type="text"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-sky-400"
             placeholder="you@example.com"
-            autoComplete="email"
+            autoComplete="username"
           />
         </label>
 

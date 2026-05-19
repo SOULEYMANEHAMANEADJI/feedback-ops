@@ -29,6 +29,7 @@ class UsernameOrEmailTokenObtainPairSerializer(TokenObtainPairSerializer):
         data = super().validate({"username": authenticated_user.get_username(), "password": password})
         data["username"] = authenticated_user.get_username()
         data["email"] = authenticated_user.email
+        data["is_superuser"] = authenticated_user.is_superuser
         return data
 
 

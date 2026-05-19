@@ -54,9 +54,20 @@ class FeedbackViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        if user.is_superuser:
-            return super().get_queryset()
-        return super().get_queryset().filter(account__owner=user)
+        queryset = super().get_queryset()
+
+        if not user.is_superuser:
+            queryset = queryset.filter(account__owner=user)
+
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+
+        search_query = self.request.query_params.get("search")
+        if search_query:
+            queryset = queryset.filter(title__icontains=search_query)
+
+        return queryset.order_by("-created_at")
 
     def perform_create(self, serializer: FeedbackSerializer) -> None:
         create_feedback_for_user(serializer=serializer, user=self.request.user)
